@@ -1,0 +1,5 @@
+fastapi==0.165.0
+python-multipart==0.0.34
+httpx==0.29.0
+markdown==3.11.4
+mammoth==1.13.0

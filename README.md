@@ -32,7 +32,7 @@ There are no passwords. On the sign-in screen, pick a seeded user:
 
 ## Run locally
 
-Requires Python 3.11+. No database setup is needed; a SQLite file is created at `data/ajaia-docs.db`.
+Requires Python 3.11+. No database setup is needed; a SQLite file is created at `data/ajaia-docs.db`. To run against Turso instead, copy `.env.example` to `.env` and fill it in (it is loaded automatically).
 
 ```bash
 python3 -m venv .venv
@@ -52,11 +52,19 @@ To reset local data, stop the server and delete `data/ajaia-docs.db`. It is re-s
 
 ### Tests
 
+**Smoke test any running instance** (local or live). It covers login, create, edit, the 409 conflict, sharing, viewer permissions, import and delete:
+
+```bash
+./scripts/smoke.sh http://localhost:8000
+```
+
+**Unit/API tests:**
+
 ```bash
 .venv/bin/python -m pytest -q
 ```
 
-There are 11 end-to-end API tests (each uses a fresh SQLite DB). They cover login and cookie tampering; creating, editing and reopening with formatting preserved; the full sharing permission matrix (none → viewer → editor → revoked); share validation; stale-version conflict; input validation; `.md` / `.txt` / `.docx` import (including rejecting `.pdf`, oversized, empty and corrupt files); and the Turso HTTP adapter (mocked transport).
+There are 12 end-to-end API tests (each uses a fresh SQLite DB). They cover login and cookie tampering; creating, editing and reopening with formatting preserved; the full sharing permission matrix (none → viewer → editor → revoked); share validation; stale-version conflict; input validation; `.md` / `.txt` / `.docx` import (including rejecting `.pdf`, oversized, empty and corrupt files); idempotent seeding (concurrent cold starts), and the Turso HTTP adapter (mocked transport).
 
 ## Deploy (Vercel + Turso, free tiers)
 

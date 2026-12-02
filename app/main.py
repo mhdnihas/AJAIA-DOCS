@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import threading
 from pathlib import Path
 from typing import Literal
 
@@ -89,12 +90,15 @@ class ShareIn(BaseModel):
 def create_app(repo: Repo | None = None) -> FastAPI:
     app = FastAPI(title="Ajaia Docs", docs_url="/api/docs", openapi_url="/api/openapi.json")
     state = {"repo": repo}
+    init_lock = threading.Lock()
 
     def get_repo() -> Repo:
         if state["repo"] is None:
-            r = Repo(connect_from_env())
-            r.migrate_and_seed()
-            state["repo"] = r
+            with init_lock:  # sync deps run in a threadpool: init once
+                if state["repo"] is None:
+                    r = Repo(connect_from_env())
+                    r.migrate_and_seed()
+                    state["repo"] = r
         return state["repo"]
 
     def current_user(request: Request, repo: Repo = Depends(get_repo)) -> dict:

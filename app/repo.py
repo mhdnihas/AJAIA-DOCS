@@ -82,13 +82,15 @@ class Repo:
                 "INSERT OR IGNORE INTO users (id, email, name) VALUES (?, ?, ?)", (uid, email, name)
             )
         # Seed one shared doc so reviewers can see sharing immediately.
-        if not self.db.execute("SELECT 1 FROM documents WHERE id = 'd_welcome'").rows:
-            ts = now()
-            self.db.execute(
-                "INSERT INTO documents (id, owner_id, title, content, content_format, created_at, updated_at, updated_by)"
-                " VALUES ('d_welcome', 'u_alice', 'Welcome to Ajaia Docs', ?, 'delta', ?, ?, 'u_alice')",
-                (json.dumps(WELCOME_DELTA), ts, ts),
-            )
+        # INSERT OR IGNORE (not check-then-insert) so concurrent cold starts
+        # on serverless can't race each other into a UNIQUE violation.
+        ts = now()
+        inserted = self.db.execute(
+            "INSERT OR IGNORE INTO documents (id, owner_id, title, content, content_format, created_at, updated_at, updated_by)"
+            " VALUES ('d_welcome', 'u_alice', 'Welcome to Ajaia Docs', ?, 'delta', ?, ?, 'u_alice')",
+            (json.dumps(WELCOME_DELTA), ts, ts),
+        ).rowcount
+        if inserted:
             self.db.execute(
                 "INSERT OR IGNORE INTO document_shares (document_id, user_id, role, created_at)"
                 " VALUES ('d_welcome', 'u_bob', 'editor', ?)",

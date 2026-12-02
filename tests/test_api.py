@@ -142,6 +142,14 @@ def test_import_rejects_bad_files(make_client):
     assert up("fake.docx", b"not a zip").status_code == 400
 
 
+def test_seeding_is_idempotent(tmp_path):
+    repo = Repo(SqliteDB(str(tmp_path / "seed.db")))
+    for _ in range(3):  # e.g. several serverless cold starts
+        repo.migrate_and_seed()
+    assert len(repo.list_users()) == 3
+    assert repo.list_documents("u_bob")["shared"][0]["id"] == "d_welcome"
+
+
 def test_turso_adapter_encodes_and_decodes():
     seen = {}
 

@@ -1,5 +1,9 @@
 # Architecture note
 
+![Ajaia Docs architecture](docs/architecture.png)
+
+_Diagram source: [docs/architecture.svg](docs/architecture.svg)_
+
 ## Shape of the system
 
 ```

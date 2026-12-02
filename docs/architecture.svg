@@ -1,0 +1,183 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#475467"/>
+    </marker>
+    <style>
+      .zone-title { font-size: 20px; font-weight: 700; }
+      .zone-sub { font-size: 13px; fill: #667085; }
+      .box-title { font-size: 15px; font-weight: 650; fill: #101828; }
+      .box-text { font-size: 13px; fill: #475467; }
+      .mono { font-family: 'JetBrains Mono', Menlo, Consolas, monospace; font-size: 12.5px; fill: #344054; }
+      .label { font-size: 12.5px; fill: #344054; font-weight: 600; }
+      .card-title { font-size: 16px; font-weight: 700; fill: #101828; }
+      .card-text { font-size: 13.5px; fill: #344054; }
+    </style>
+  </defs>
+
+  <rect width="1600" height="1000" fill="#ffffff"/>
+
+  <!-- Title -->
+  <text x="40" y="52" font-size="28" font-weight="800" fill="#101828">Ajaia Docs — Architecture</text>
+  <text x="40" y="80" font-size="15" fill="#667085">Lightweight collaborative document editor · Python/FastAPI · Quill 2 · Turso (libSQL) · Vercel</text>
+
+  <!-- ============ ZONE A: BROWSER ============ -->
+  <rect x="40" y="110" width="400" height="520" rx="14" fill="#eef4ff" stroke="#b2ccff" stroke-width="1.5"/>
+  <text x="62" y="142" class="zone-title" fill="#1d4ed8">Browser</text>
+  <text x="62" y="162" class="zone-sub">Static HTML + ES modules · no build step</text>
+
+  <rect x="62" y="180" width="356" height="92" rx="10" fill="#fff" stroke="#c7d7fe"/>
+  <text x="78" y="205" class="box-title">index.html + dashboard.js</text>
+  <text x="78" y="228" class="box-text">Demo login (pick seeded user)</text>
+  <text x="78" y="247" class="box-text">My documents · Shared with me (role badges)</text>
+  <text x="78" y="266" class="box-text">New document · Import file · Delete</text>
+
+  <rect x="62" y="286" width="356" height="112" rx="10" fill="#fff" stroke="#c7d7fe"/>
+  <text x="78" y="311" class="box-title">doc.html + editor.js</text>
+  <text x="78" y="334" class="box-text">Quill 2 rich text: H1–H3, B / I / U, lists, links</text>
+  <text x="78" y="353" class="box-text">Autosave (800 ms debounce, one save in flight)</text>
+  <text x="78" y="372" class="box-text">Rename in place · Share dialog (owner)</text>
+  <text x="78" y="391" class="box-text">Read-only mode for viewers · 409 conflict banner</text>
+
+  <rect x="62" y="412" width="356" height="72" rx="10" fill="#fff" stroke="#c7d7fe"/>
+  <text x="78" y="437" class="box-title">common.js</text>
+  <text x="78" y="460" class="box-text">fetch helper → { error } messages → toasts</text>
+  <text x="78" y="477" class="box-text">and inline form errors</text>
+
+  <rect x="62" y="498" width="356" height="112" rx="10" fill="#fff" stroke="#c7d7fe" stroke-dasharray="5 4"/>
+  <text x="78" y="523" class="box-title">Session cookie</text>
+  <text x="78" y="546" class="mono">ajaia_session = user_id.HMAC</text>
+  <text x="78" y="567" class="box-text">httpOnly · SameSite=Lax · Secure on Vercel</text>
+  <text x="78" y="586" class="box-text">Signed with SESSION_SECRET → can't be forged</text>
+  <text x="78" y="603" class="box-text">to impersonate another user</text>
+
+  <!-- ============ ZONE B: VERCEL ============ -->
+  <rect x="520" y="110" width="620" height="520" rx="14" fill="#f5f3ff" stroke="#d9d0fb" stroke-width="1.5"/>
+  <text x="542" y="142" class="zone-title" fill="#6d28d9">Vercel</text>
+  <text x="542" y="162" class="zone-sub">Free tier · auto-deploy on push to main</text>
+
+  <rect x="542" y="180" width="576" height="52" rx="10" fill="#fff" stroke="#ddd6fe"/>
+  <text x="558" y="203" class="box-title">CDN · static files</text>
+  <text x="558" y="222" class="box-text">serves public/ (HTML, JS, CSS) · Quill loaded from jsDelivr (pinned 2.0.3)</text>
+
+  <rect x="542" y="244" width="576" height="52" rx="10" fill="#fff" stroke="#ddd6fe"/>
+  <text x="558" y="267" class="box-title">Rewrite (vercel.json)</text>
+  <text x="558" y="286" class="mono">/api/:path*  →  /api/index?__path=:path*</text>
+
+  <!-- Function container -->
+  <rect x="542" y="308" width="576" height="302" rx="10" fill="#fff" stroke="#c4b5fd" stroke-width="1.5"/>
+  <text x="558" y="333" class="box-title">Python serverless function · FastAPI (app/main.py)</text>
+
+  <rect x="558" y="346" width="544" height="34" rx="7" fill="#faf8ff" stroke="#e9e3ff"/>
+  <text x="572" y="368" class="box-text"><tspan font-weight="650" fill="#101828">restore_rewritten_path</tspan> (ASGI) — puts the original /api/… path back</text>
+
+  <rect x="558" y="388" width="544" height="52" rx="7" fill="#faf8ff" stroke="#e9e3ff"/>
+  <text x="572" y="409" class="box-text"><tspan font-weight="650" fill="#101828">Routes + Pydantic validation</tspan></text>
+  <text x="572" y="429" class="mono">/login /me /users /documents /documents/{id} /shares /import</text>
+
+  <rect x="558" y="448" width="266" height="70" rx="7" fill="#faf8ff" stroke="#e9e3ff"/>
+  <text x="572" y="470" class="box-text"><tspan font-weight="650" fill="#101828">auth.py</tspan> verify cookie</text>
+  <text x="572" y="490" class="box-text">→ current_user, else 401</text>
+  <text x="572" y="508" class="box-text">require_role(min role)</text>
+
+  <rect x="836" y="448" width="266" height="70" rx="7" fill="#faf8ff" stroke="#e9e3ff"/>
+  <text x="850" y="470" class="box-text"><tspan font-weight="650" fill="#101828">importers.py</tspan> (≤ 2 MB)</text>
+  <text x="850" y="490" class="box-text">.txt → &lt;p&gt; · .md → markdown</text>
+  <text x="850" y="508" class="box-text">.docx → mammoth → HTML</text>
+
+  <rect x="558" y="526" width="266" height="70" rx="7" fill="#faf8ff" stroke="#e9e3ff"/>
+  <text x="572" y="548" class="box-text"><tspan font-weight="650" fill="#101828">repo.py</tspan> — all SQL</text>
+  <text x="572" y="568" class="mono">role_for(user, doc)</text>
+  <text x="572" y="587" class="box-text">schema + idempotent seed</text>
+
+  <rect x="836" y="526" width="266" height="70" rx="7" fill="#faf8ff" stroke="#e9e3ff"/>
+  <text x="850" y="548" class="box-text"><tspan font-weight="650" fill="#101828">db.py</tspan> — one interface</text>
+  <text x="850" y="568" class="box-text">TursoDB (HTTP pipeline) in prod</text>
+  <text x="850" y="587" class="box-text">SqliteDB (stdlib) locally &amp; tests</text>
+
+  <!-- inner arrows -->
+  <line x1="824" y1="561" x2="834" y2="561" stroke="#7c3aed" stroke-width="1.5" marker-end="url(#arr)"/>
+
+  <!-- ============ ZONE C: TURSO ============ -->
+  <rect x="1220" y="110" width="340" height="520" rx="14" fill="#ecfdf3" stroke="#abefc6" stroke-width="1.5"/>
+  <text x="1242" y="142" class="zone-title" fill="#047857">Turso (libSQL)</text>
+  <text x="1242" y="162" class="zone-sub">Hosted SQLite · free tier · ap-south-1</text>
+
+  <rect x="1242" y="180" width="296" height="76" rx="10" fill="#fff" stroke="#c6f0d6"/>
+  <text x="1258" y="205" class="box-title">users</text>
+  <text x="1258" y="228" class="mono">id · email (unique) · name</text>
+  <text x="1258" y="247" class="box-text">seeded: Alice, Bob, Carol</text>
+
+  <rect x="1242" y="268" width="296" height="150" rx="10" fill="#fff" stroke="#c6f0d6"/>
+  <text x="1258" y="293" class="box-title">documents</text>
+  <text x="1258" y="316" class="mono">id · owner_id → users</text>
+  <text x="1258" y="336" class="mono">title · content · content_format</text>
+  <text x="1258" y="356" class="mono">version · updated_by</text>
+  <text x="1258" y="376" class="mono">created_at · updated_at</text>
+  <text x="1258" y="400" class="box-text">content = Quill Delta JSON (lossless)</text>
+
+  <rect x="1242" y="430" width="296" height="104" rx="10" fill="#fff" stroke="#c6f0d6"/>
+  <text x="1258" y="455" class="box-title">document_shares</text>
+  <text x="1258" y="478" class="mono">document_id · user_id</text>
+  <text x="1258" y="498" class="mono">role ∈ {viewer, editor}</text>
+  <text x="1258" y="520" class="box-text">PK (document_id, user_id)</text>
+
+  <text x="1242" y="562" class="box-text">Owner is a column on documents,</text>
+  <text x="1242" y="581" class="box-text">not a share row → can't be removed</text>
+  <text x="1242" y="600" class="box-text">or downgraded by accident.</text>
+
+  <!-- ============ CROSS-ZONE ARROWS ============ -->
+  <line x1="440" y1="206" x2="538" y2="206" stroke="#475467" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="446" y="196" class="label">GET pages</text>
+
+  <line x1="440" y1="300" x2="538" y2="270" stroke="#475467" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="446" y="318" class="label">JSON /api/*</text>
+  <text x="446" y="335" class="label">+ cookie</text>
+
+  <line x1="1102" y1="561" x2="1216" y2="561" stroke="#475467" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="1146" y="512" font-size="11.5" fill="#344054" font-weight="600">HTTPS</text>
+  <text x="1146" y="528" font-size="11.5" fill="#344054" font-weight="600">pipeline</text>
+  <text x="1146" y="544" font-size="11.5" fill="#344054" font-weight="600">+ token</text>
+
+  <!-- ============ BOTTOM CARDS ============ -->
+  <!-- Access rules -->
+  <rect x="40" y="660" width="490" height="300" rx="14" fill="#fff" stroke="#e4e7ec" stroke-width="1.5"/>
+  <text x="62" y="694" class="card-title">Access control — one function: role_for()</text>
+  <rect x="62" y="712" width="446" height="34" rx="6" fill="#f9fafb"/>
+  <text x="76" y="734" class="card-text" font-weight="700">Role</text>
+  <text x="196" y="734" class="card-text" font-weight="700">Can</text>
+  <text x="76" y="770" class="card-text" fill="#1d4ed8" font-weight="650">owner</text>
+  <text x="196" y="770" class="card-text">read · edit · rename · share · delete</text>
+  <text x="76" y="800" class="card-text" fill="#047857" font-weight="650">editor</text>
+  <text x="196" y="800" class="card-text">read · edit · rename</text>
+  <text x="76" y="830" class="card-text" fill="#6d28d9" font-weight="650">viewer</text>
+  <text x="196" y="830" class="card-text">read only (no toolbar)</text>
+  <text x="76" y="860" class="card-text" fill="#b42318" font-weight="650">none</text>
+  <text x="196" y="860" class="card-text">404 Not Found (not 403 → IDs don't leak)</text>
+  <text x="62" y="900" class="card-text">Each endpoint declares its minimum role;</text>
+  <text x="62" y="922" class="card-text">insufficient role → 403 with a clear message.</text>
+
+  <!-- Save flow -->
+  <rect x="555" y="660" width="490" height="300" rx="14" fill="#fff" stroke="#e4e7ec" stroke-width="1.5"/>
+  <text x="577" y="694" class="card-title">Save flow — optimistic concurrency</text>
+  <text x="577" y="728" class="card-text">1. User types → debounce 800 ms</text>
+  <text x="577" y="756" class="card-text">2. PATCH /api/documents/{id}  { version: n, content }</text>
+  <text x="577" y="790" class="mono">UPDATE documents SET …, version = version + 1</text>
+  <text x="577" y="810" class="mono">WHERE id = ? AND version = n</text>
+  <text x="577" y="846" class="card-text"><tspan fill="#047857" font-weight="700">1 row updated</tspan> → 200 · "Saved" · version n+1</text>
+  <text x="577" y="876" class="card-text"><tspan fill="#b42318" font-weight="700">0 rows</tspan> → 409 "Changed by Bob — reload"</text>
+  <text x="577" y="914" class="card-text">Concurrent edits are never silently overwritten.</text>
+  <text x="577" y="936" class="card-text" fill="#667085">(Real-time CRDT merging deliberately out of scope.)</text>
+
+  <!-- Import + quality -->
+  <rect x="1070" y="660" width="490" height="300" rx="14" fill="#fff" stroke="#e4e7ec" stroke-width="1.5"/>
+  <text x="1092" y="694" class="card-title">Import · local dev · quality</text>
+  <text x="1092" y="728" class="card-text">Import: file → HTML (server) → stored as "html"</text>
+  <text x="1092" y="750" class="card-text">→ Quill converts to Delta on first open → saved.</text>
+  <text x="1092" y="772" class="card-text">Unknown tags/scripts dropped by Quill's parser.</text>
+  <text x="1092" y="808" class="card-text">Local: uvicorn + SQLite file, zero setup</text>
+  <text x="1092" y="830" class="card-text">(or .env → same Turso DB).</text>
+  <text x="1092" y="866" class="card-text"><tspan font-weight="700">13 pytest</tspan> end-to-end API tests</text>
+  <text x="1092" y="888" class="card-text">(permissions, conflicts, imports, validation)</text>
+  <text x="1092" y="910" class="card-text"><tspan font-weight="700">scripts/smoke.sh</tspan> — 9 checks vs live URL</text>
+</svg>

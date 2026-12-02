@@ -35,7 +35,7 @@ Pick a user on the sign-in screen.
 | File / folder | Contents |
 |---|---|
 | `README.md` | Overview, features, local setup and run, tests, deployment, limitations, next steps |
-| `ARCHITECTURE.md` | Architecture note: system shape, data model, key decisions and tradeoffs, priorities |
+| `ARCHITECTURE.md`, `docs/architecture.png` | Architecture note + diagram: system shape, data model, key decisions and tradeoffs, priorities |
 | `AI_WORKFLOW.md` | AI tools used, where they helped, what was changed or rejected, how it was verified |
 | `PLAN.md` | Up-front plan: scope, stack, roadmap and task split, checkpoints, risks |
 | `SUBMISSION.md` | This file |

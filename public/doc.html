@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Document · Ajaia Docs</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" title="Back to documents"><span class="logo">A</span></a>
+    <input id="title" class="title-input" maxlength="200" aria-label="Document title" />
+    <span class="save-status" id="save-status" aria-live="polite"></span>
+    <span class="spacer"></span>
+    <span class="hint" id="access-info"></span>
+    <button class="primary" id="share-btn" hidden>Share</button>
+  </header>
+
+  <div class="banner" id="conflict-banner" hidden>
+    <span id="conflict-text"></span>
+    <button id="reload-btn">Reload</button>
+  </div>
+
+  <div class="editor-wrap" id="editor-wrap">
+    <div id="editor"></div>
+  </div>
+
+  <dialog id="share-dialog">
+    <div class="dialog-body">
+      <h3>Share “<span id="share-title"></span>”</h3>
+      <p class="hint">Viewers can read. Editors can read, edit and rename. Only you (the owner) can share or delete.</p>
+      <form class="share-form" id="share-form">
+        <select id="share-user" aria-label="Person" required></select>
+        <select id="share-role" aria-label="Access level">
+          <option value="viewer">Can view</option>
+          <option value="editor">Can edit</option>
+        </select>
+        <button class="primary" type="submit">Add</button>
+      </form>
+      <p class="form-error" id="share-error"></p>
+      <strong style="font-size:14px">People with access</strong>
+      <ul class="share-list" id="share-list"></ul>
+    </div>
+    <div class="dialog-actions"><button id="share-close">Done</button></div>
+  </dialog>
+
+  <script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"></script>
+  <script type="module" src="/editor.js"></script>
+</body>
+</html>

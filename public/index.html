@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ajaia Docs</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/"><span class="logo">A</span>Ajaia Docs</a>
+    <span class="spacer"></span>
+    <span class="user-chip" id="user-chip"></span>
+    <button id="logout-btn" hidden>Sign out</button>
+  </header>
+
+  <!-- Login (mocked auth: pick a seeded user) -->
+  <section id="login-view" class="login-card" hidden>
+    <h1>Sign in</h1>
+    <p class="hint">Demo mode: pick a seeded account. Use two browsers (or a private window) to try sharing between users.</p>
+    <div id="user-options"></div>
+  </section>
+
+  <!-- Dashboard -->
+  <main id="dash-view" hidden>
+    <div class="toolbar-row">
+      <button class="primary" id="new-doc-btn">+ New document</button>
+      <label class="btn" for="import-input">⬆ Import file</label>
+      <input id="import-input" type="file" accept=".txt,.md,.markdown,.docx" hidden />
+      <span class="hint">Import supports <strong>.txt, .md, .docx</strong> (max 2 MB) — creates a new editable document.</span>
+    </div>
+
+    <h2>My documents <span class="count" id="owned-count">0</span></h2>
+    <div class="doc-list" id="owned-list"></div>
+
+    <h2>Shared with me <span class="count" id="shared-count">0</span></h2>
+    <div class="doc-list" id="shared-list"></div>
+  </main>
+
+  <script type="module" src="/dashboard.js"></script>
+</body>
+</html>

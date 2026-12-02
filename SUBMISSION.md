@@ -4,7 +4,7 @@
 
 ## Links
 
-- **Live app:** `<LIVE_URL>`
+- **Live app:** https://ajaia-docs-omega-rosy.vercel.app
 - **Walkthrough video:** see [VIDEO_URL.txt](VIDEO_URL.txt)
 - **Source:** this folder (git history included: `git log --oneline`)
 
@@ -31,7 +31,7 @@ Use two browsers or a private window to be signed in as two users at once.
 | `app/` | FastAPI backend (routes, data access, auth, file import) |
 | `public/` | Frontend (HTML/CSS/JS, Quill editor) |
 | `api/index.py`, `vercel.json` | Vercel deployment entrypoint and routing |
-| `tests/` | pytest suite (12 tests) + `.docx` fixture |
+| `tests/` | pytest suite (13 tests) + `.docx` fixture |
 | `requirements*.txt` | Pinned Python dependencies |
 
 ## Status

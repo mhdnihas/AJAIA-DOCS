@@ -2,7 +2,7 @@
 
 A small full-stack Google-Docs-style editor: create, rename, edit (rich text), autosave and reopen documents; import `.txt` / `.md` / `.docx` files; share documents with other users as **viewer** or **editor**.
 
-- **Live app:** `<LIVE_URL>` ← _fill in after deploy_
+- **Live app:** https://ajaia-docs-omega-rosy.vercel.app
 - **Stack:** Python 3.12 · FastAPI · Quill 2 (rich text) · SQLite (local) / Turso libSQL (production) · Vercel
 - More detail: [ARCHITECTURE.md](ARCHITECTURE.md) · [AI_WORKFLOW.md](AI_WORKFLOW.md) · [PLAN.md](PLAN.md) · [SUBMISSION.md](SUBMISSION.md)
 
@@ -64,7 +64,7 @@ To reset local data, stop the server and delete `data/ajaia-docs.db`. It is re-s
 .venv/bin/python -m pytest -q
 ```
 
-There are 12 end-to-end API tests (each uses a fresh SQLite DB). They cover login and cookie tampering; creating, editing and reopening with formatting preserved; the full sharing permission matrix (none → viewer → editor → revoked); share validation; stale-version conflict; input validation; `.md` / `.txt` / `.docx` import (including rejecting `.pdf`, oversized, empty and corrupt files); idempotent seeding (concurrent cold starts), and the Turso HTTP adapter (mocked transport).
+There are 13 end-to-end API tests (each uses a fresh SQLite DB). They cover login and cookie tampering; creating, editing and reopening with formatting preserved; the full sharing permission matrix (none → viewer → editor → revoked); share validation; stale-version conflict; input validation; `.md` / `.txt` / `.docx` import (including rejecting `.pdf`, oversized, empty and corrupt files); idempotent seeding (concurrent cold starts), the Vercel path rewrite, and the Turso HTTP adapter (mocked transport).
 
 ## Deploy (Vercel + Turso, free tiers)
 
@@ -79,7 +79,7 @@ There are 12 end-to-end API tests (each uses a fresh SQLite DB). They cover logi
    - `SESSION_SECRET` = any long random string
 3. Deploy. Tables and seed data are created automatically on the first request. Check `GET /api/health`: it should report `"backend": "TursoDB"`.
 
-How it's wired: Vercel serves `public/` as static files, and `vercel.json` rewrites `/api/*` to the FastAPI app in `api/index.py`. Without the Turso variables, the app falls back to an **ephemeral** SQLite file in `/tmp` (fine for a smoke test, but data won't persist).
+How it's wired: Vercel serves `public/` as static files, and `vercel.json` rewrites `/api/<rest>` to the Python function as `/api/index?__path=<rest>`. A small ASGI wrapper in `app/main.py` (`restore_rewritten_path`) puts the original path back before FastAPI routes it, because Vercel invokes the function with path `/api/index`. This was found and fixed during the first deploy. Without the Turso variables, the app falls back to an **ephemeral** SQLite file in `/tmp` (fine for a smoke test, but data won't persist).
 
 ## Project layout
 

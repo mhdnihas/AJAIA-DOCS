@@ -14,6 +14,8 @@ curl -s -b $A -H 'Content-Type: application/json' -d '{"email":"carol@ajaia.dev"
 echo "carol after share:  $(curl -s -b $C $B/api/documents/$ID | j "d['document']['role']") (expect viewer)"
 echo "carol edit:         $(curl -s -o /dev/null -w '%{http_code}' -b $C -X PATCH -H 'Content-Type: application/json' -d '{"version":2,"title":"x"}' $B/api/documents/$ID) (expect 403)"
 printf '# Hello\n\n**bold**\n' > /tmp/smoke-$$.md
-echo "import md: $(curl -s -o /dev/null -w '%{http_code}' -b $A -F "file=@/tmp/smoke-$$.md" $B/api/documents/import) (expect 201)"
+IMP=$(curl -s -b $A -F "file=@/tmp/smoke-$$.md" $B/api/documents/import | j "d['document']['id']")
+echo "import md: $IMP (expect a doc id)"
+curl -s -o /dev/null -b $A -X DELETE $B/api/documents/$IMP
 echo "delete:   $(curl -s -o /dev/null -w '%{http_code}' -b $A -X DELETE $B/api/documents/$ID) (expect 204)"
 rm -f $A $C /tmp/smoke-$$.md

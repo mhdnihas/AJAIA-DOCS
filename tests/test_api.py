@@ -2,6 +2,7 @@
 
 import io
 import json
+from pathlib import Path
 
 import httpx
 import pytest
@@ -121,6 +122,15 @@ def test_import_markdown_and_txt(make_client):
 
     r = alice.post("/api/documents/import", files={"file": ("notes.txt", io.BytesIO(b"a < b\nline 2"), "text/plain")})
     assert r.status_code == 201 and "<p>a &lt; b</p>" in r.json()["document"]["content"]
+
+
+def test_import_docx(make_client):
+    alice = make_client("alice@ajaia.dev")
+    data = (Path(__file__).parent / "fixtures" / "sample.docx").read_bytes()
+    r = alice.post("/api/documents/import", files={"file": ("Project Brief.docx", io.BytesIO(data))})
+    assert r.status_code == 201, r.text
+    content = r.json()["document"]["content"]
+    assert "<h1>Project Brief</h1>" in content and "<strong>bold</strong>" in content and "<li>First point</li>" in content
 
 
 def test_import_rejects_bad_files(make_client):

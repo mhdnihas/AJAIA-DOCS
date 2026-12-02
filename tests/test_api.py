@@ -170,16 +170,15 @@ def test_turso_adapter_encodes_and_decodes():
     assert res.rows == [{"id": "a", "n": 3, "x": None}]
 
 
-def test_vercel_entrypoint_restores_rewritten_path(tmp_path, monkeypatch):
-    """Vercel calls the function as /api/index?__path=<rest>; the wrapper must route to /api/<rest>."""
-    import api.index as entry
+def test_vercel_rewrite_path_is_restored(tmp_path):
+    """Vercel calls the function as /api/index?__path=<rest>; the app must route to /api/<rest>."""
+    from app.main import restore_rewritten_path
 
     repo = Repo(SqliteDB(str(tmp_path / "v.db")))
     repo.migrate_and_seed()
-    monkeypatch.setattr(entry, "fastapi_app", create_app(repo))
-    c = TestClient(entry.app)
+    c = TestClient(restore_rewritten_path(create_app(repo)))
     r = c.get("/api/index?__path=health")
     assert r.status_code == 200 and r.json()["ok"] is True
     c.post("/api/index?__path=login", json={"email": "bob@ajaia.dev"})
-    r = c.get("/api/index?__path=documents/d_welcome")
-    assert r.json()["document"]["role"] == "editor"
+    assert c.get("/api/index?__path=documents/d_welcome").json()["document"]["role"] == "editor"
+    assert c.get("/api/health").status_code == 200  # normal requests untouched

@@ -6,6 +6,7 @@ import json
 import os
 import threading
 from pathlib import Path
+from urllib.parse import parse_qsl, urlencode
 from typing import Literal
 
 from fastapi import Depends, FastAPI, File, HTTPException, Request, Response, UploadFile
@@ -271,4 +272,22 @@ def create_app(repo: Repo | None = None) -> FastAPI:
     return app
 
 
-app = create_app()
+def restore_rewritten_path(asgi_app):
+    """Vercel rewrites /api/<rest> -> /api/index?__path=<rest> (see vercel.json) and
+    invokes the function with path /api/index. Put the original path back so
+    FastAPI can route it. A no-op for normal (local) requests."""
+
+    async def wrapped(scope, receive, send):
+        if scope["type"] == "http" and scope.get("path") in ("/api/index", "/api/index.py"):
+            query = parse_qsl(scope.get("query_string", b"").decode(), keep_blank_values=True)
+            original = next((v for k, v in query if k == "__path"), None)
+            if original is not None:
+                path = "/api/" + original.lstrip("/")
+                rest = urlencode([(k, v) for k, v in query if k != "__path"])
+                scope = {**scope, "path": path, "raw_path": path.encode(), "query_string": rest.encode()}
+        await asgi_app(scope, receive, send)
+
+    return wrapped
+
+
+app = restore_rewritten_path(create_app())

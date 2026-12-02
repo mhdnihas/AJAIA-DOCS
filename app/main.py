@@ -18,7 +18,24 @@ from .importers import MAX_UPLOAD_BYTES, ImportError_, file_to_html, title_from_
 from .repo import ROLE_RANK, Repo
 
 MAX_CONTENT_CHARS = 1_000_000
-PUBLIC_DIR = Path(__file__).resolve().parent.parent / "public"
+ROOT_DIR = Path(__file__).resolve().parent.parent
+PUBLIC_DIR = ROOT_DIR / "public"
+
+
+def load_dotenv(path: Path = ROOT_DIR / ".env") -> None:
+    """Minimal .env loader for local dev. Real env vars (e.g. on Vercel) win."""
+    if not path.is_file():
+        return
+    for line in path.read_text().splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, value = (part.strip() for part in line.split("=", 1))
+        if value and "PASTE_" not in value:
+            os.environ.setdefault(key, value.strip('"').strip("'"))
+
+
+load_dotenv()
 
 
 # ---- models --------------------------------------------------------

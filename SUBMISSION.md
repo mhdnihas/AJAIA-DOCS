@@ -7,8 +7,8 @@
 | | |
 |---|---|
 | **Live app** | https://ajaia-docs-omega-rosy.vercel.app |
-| **Walkthrough video** | `<VIDEO_URL>` (also in `VIDEO_URL.txt`) |
-| **Google Drive folder** | `<DRIVE_URL>` |
+| **Walkthrough video** | https://www.youtube.com/watch?v=ie9u8aOiRgU |
+| **Google Drive folder** | https://drive.google.com/drive/folders/1LwqBrLxNgdOx349JgTS2SYg6-esrtI7b?usp=sharing |
 | **Source (GitHub)** | https://github.com/mhdnihas/AJAIA-DOCS |
 
 ## Test accounts (no passwords)

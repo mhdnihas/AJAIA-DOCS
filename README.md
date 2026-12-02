@@ -16,6 +16,8 @@ There are no passwords. On the sign-in screen, pick a seeded user:
 | Bob Smith | `bob@ajaia.dev` | Has **editor** access to Alice's welcome doc |
 | Carol Diaz | `carol@ajaia.dev` | Nothing shared yet; use her to test sharing |
 
+**Sample files to import:** `demo-files/meeting-notes.md` and `demo-files/project-brief.docx`.
+
 **To test sharing:** open the app in two browsers (or a normal + private window). Sign in as Alice in one and Carol in the other. As Alice, open a doc → **Share** → pick Carol → *Can view* or *Can edit*. Carol's dashboard shows it under **Shared with me**. A viewer sees a read-only document with no toolbar.
 
 ## Features

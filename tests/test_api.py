@@ -168,3 +168,18 @@ def test_turso_adapter_encodes_and_decodes():
     assert seen["url"] == "https://demo.turso.io/v2/pipeline"
     assert seen["body"]["requests"][0]["stmt"]["args"] == [{"type": "text", "value": "a"}, {"type": "integer", "value": "3"}]
     assert res.rows == [{"id": "a", "n": 3, "x": None}]
+
+
+def test_vercel_entrypoint_restores_rewritten_path(tmp_path, monkeypatch):
+    """Vercel calls the function as /api/index?__path=<rest>; the wrapper must route to /api/<rest>."""
+    import api.index as entry
+
+    repo = Repo(SqliteDB(str(tmp_path / "v.db")))
+    repo.migrate_and_seed()
+    monkeypatch.setattr(entry, "fastapi_app", create_app(repo))
+    c = TestClient(entry.app)
+    r = c.get("/api/index?__path=health")
+    assert r.status_code == 200 and r.json()["ok"] is True
+    c.post("/api/index?__path=login", json={"email": "bob@ajaia.dev"})
+    r = c.get("/api/index?__path=documents/d_welcome")
+    assert r.json()["document"]["role"] == "editor"

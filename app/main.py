@@ -11,6 +11,7 @@ from typing import Literal
 from fastapi import Depends, FastAPI, File, HTTPException, Request, Response, UploadFile
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
+from starlette.exceptions import HTTPException as StarletteHTTPException
 from pydantic import BaseModel, Field, field_validator
 
 from . import auth
@@ -118,9 +119,14 @@ def create_app(repo: Repo | None = None) -> FastAPI:
         return role
 
     # ---- error shape ---------------------------------------------------
-    @app.exception_handler(HTTPException)
-    async def http_error(_: Request, exc: HTTPException):
-        return JSONResponse({"error": exc.detail}, status_code=exc.status_code)
+    @app.exception_handler(StarletteHTTPException)
+    async def http_error(request: Request, exc: StarletteHTTPException):
+        body = {"error": exc.detail}
+        if exc.status_code == 404 and exc.detail == "Not Found":
+            # Unmatched route: report what path the app actually saw (deploy debugging).
+            body = {"error": "No such route.", "path": request.url.path,
+                    "root_path": request.scope.get("root_path", "")}
+        return JSONResponse(body, status_code=exc.status_code)
 
     # ---- auth ----------------------------------------------------------
     @app.get("/api/health")
